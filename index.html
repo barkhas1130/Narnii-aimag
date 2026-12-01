@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нарны аймгийн тэмцээн</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#eef2ff;font-family:"Trebuchet MS",system-ui,sans-serif;background:radial-gradient(ellipse at 20% 0,#1b2559 0,#0a0e27 55%,#04060f 100%);background-attachment:fixed}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#ffd,transparent),radial-gradient(1px 1px at 60px 180px,#fff,transparent);background-size:200px 200px;opacity:.6;animation:tw 6s infinite alternate}
+@keyframes tw{to{opacity:.25}}
+.wrap{position:relative;max-width:1400px;margin:0 auto;padding:14px 16px}
+h1{margin:0;text-align:center;font-size:clamp(22px,3.4vw,42px);letter-spacing:1px;background:linear-gradient(90deg,#ffd76a,#ff8a5c,#8ecbff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;opacity:.7;margin:2px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:12px}
+.bar button,.step button{font:inherit;color:#eef2ff;background:#1a2358;border:1px solid #3a4a9a;border-radius:10px;padding:8px 14px;cursor:pointer}
+.bar button:hover,.step button:hover{background:#26338a}
+.step button.on{background:#ffb703;color:#111;border-color:#ffb703;font-weight:bold}
+.step{display:flex;gap:6px;align-items:center}
+#timer{font-size:22px;font-weight:bold;min-width:70px;text-align:center;color:#8ff0a4}
+#timer.low{color:#ff6b6b;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{position:relative;background:linear-gradient(160deg,#141c4d,#0d1233);border:2px solid var(--c);border-radius:18px;padding:12px;text-align:center;box-shadow:0 0 18px -6px var(--c);transition:transform .2s}
+.card.lead{box-shadow:0 0 30px 2px var(--c);transform:translateY(-3px)}
+.crown{position:absolute;top:-16px;right:12px;font-size:28px;opacity:0;transition:.3s}
+.card.lead .crown{opacity:1;animation:bob 1s infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(8deg)}}
+.planet{position:relative;width:74px;height:74px;margin:2px auto 6px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--c),var(--c2) 75%);box-shadow:inset -10px -8px 18px rgba(0,0,0,.55),0 0 20px var(--c);animation:spin 8s linear infinite alternate}
+@keyframes spin{to{transform:translateY(-4px)}}
+.ring:after{content:"";position:absolute;left:-22px;right:-22px;top:28px;height:18px;border:4px solid #e8d49a;border-radius:50%;transform:rotate(-18deg);opacity:.85}
+.name{font-weight:bold;font-size:clamp(15px,1.6vw,22px)}
+.score{font-size:clamp(38px,5vw,64px);font-weight:900;line-height:1.1;color:#fff;text-shadow:0 0 14px var(--c)}
+.score.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.35);color:#ffd76a}}
+.btns{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.btns button{flex:1;font:inherit;font-weight:bold;font-size:18px;border:0;border-radius:10px;padding:8px 0;cursor:pointer;color:#fff}
+.plus{background:#1f9d55}.plus:hover{background:#27c46b}
+.minus{background:#c0392b;flex:.6!important}.minus:hover{background:#e74c3c}
+.board{margin-top:18px;background:#0b1030cc;border:1px solid #2a3a8a;border-radius:18px;padding:14px}
+.board h2{margin:0 0 10px;text-align:center;font-size:22px}
+.rows{position:relative}
+.row{position:absolute;left:0;right:0;height:42px;display:flex;align-items:center;gap:10px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.rk{width:40px;text-align:center;font-size:22px}
+.rn{width:130px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{flex:1;height:30px;background:#141c4d;border-radius:15px;position:relative}
+.fill{height:100%;min-width:30px;border-radius:15px;background:linear-gradient(90deg,var(--c2),var(--c));transition:width .7s;position:relative}
+.fill:after{content:"🚀";position:absolute;right:-6px;top:-1px;font-size:22px;transform:rotate(45deg)}
+.rs{width:60px;text-align:right;font-size:22px;font-weight:bold}
+.warn{width:100%;margin-top:6px;font:inherit;font-size:14px;color:#ffd0d0;background:#3a1420;border:1px dashed #ff6b6b;border-radius:10px;padding:6px;cursor:pointer}
+.warn:hover{background:#5a1c2e}
+.warn b{color:#ff6b6b}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.mbox{background:#10163f;border:2px solid #ff6b6b;border-radius:20px;padding:18px;width:min(560px,100%);box-shadow:0 0 40px #ff6b6b55}
+.mbox h3{margin:0 0 12px;text-align:center;font-size:22px}
+.rule{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:#fff;background:#1a2358;border:1px solid #3a4a9a;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.rule:hover{background:#5a1c2e;border-color:#ff6b6b}
+.rule .e{font-size:26px}.rule .t{flex:1}.rule .t small{display:block;opacity:.65}
+.rule .p{font-weight:900;font-size:22px;color:#ff6b6b}
+.cancel{display:block;margin:4px auto 0;font:inherit;color:#fff;background:transparent;border:1px solid #667;border-radius:10px;padding:6px 18px;cursor:pointer}
+.log{margin-top:14px;background:#2a0f1acc;border:1px solid #ff6b6b66;border-radius:14px;padding:10px 14px}
+.log h3{margin:0 0 6px;font-size:16px;color:#ff9b9b}
+.log div{padding:3px 0;font-size:15px}
+.qbox{max-height:92vh;overflow:auto;border-color:#ffd76a!important;box-shadow:0 0 40px #ffd76a55!important;width:min(720px,100%)!important}
+.qq{font-size:clamp(20px,3vw,30px);font-weight:bold;text-align:center;margin:10px 0 14px;line-height:1.3}
+.opt{background:#1a2358;border:2px solid #3a4a9a;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:clamp(17px,2.4vw,24px)}
+.opt.ok{background:#1f9d55;border-color:#7dffb0;animation:pop .5s}
+.go{display:block;margin:8px auto;font:inherit;font-weight:bold;color:#111;background:#ffb703;border:0;border-radius:12px;padding:10px 22px;cursor:pointer;font-size:18px}
+.ct{text-align:center;margin:10px 0 6px;opacity:.85}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(max-width:600px){.chips{grid-template-columns:repeat(2,1fr)}}
+.chip{font:inherit;font-size:14px;color:#fff;background:#141c4d;border:2px solid var(--c);border-radius:10px;padding:8px 4px;cursor:pointer}
+.chip small{opacity:.75}
+.chip:hover{background:var(--c);color:#111}
+.clue{background:#1a2358;border-left:5px solid #ffd76a;border-radius:8px;padding:10px 12px;margin-bottom:6px;font-size:clamp(16px,2.3vw,22px);animation:pop .4s}
+.big{text-align:center;font-size:30px;font-weight:900;color:#8ff0a4;margin:8px 0}
+#msg{position:fixed;left:50%;top:14%;transform:translate(-50%,-20px);background:#ffb703;color:#111;padding:12px 26px;border-radius:30px;font-weight:bold;font-size:22px;opacity:0;pointer-events:none;transition:.4s;z-index:9}
+#msg.show{opacity:1;transform:translate(-50%,0)}
+.hint{text-align:center;opacity:.55;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <h1>🪐 НАРНЫ АЙМГИЙН ТЭМЦЭЭН 🚀</h1>
+  <div class="sub">7-р анги · 8 гарагийн 8 баг</div>
+  <div class="bar">
+    <div class="step">Оноо: <button data-s="1">1</button><button data-s="2">2</button><button data-s="5">5</button><button data-s="10">10</button></div>
+    <button id="undo">↩️ Буцаах</button>
+    <button id="pick">🎲 Санамсаргүй баг</button>
+    <button id="bq">🎯 Асуулт</button><button id="bw">🕵️ Би хэн бэ?</button><span id="timer">30</span><button id="tstart">⏱ Цаг</button>
+    <button id="fs">⛶ Дэлгэц дүүрэн</button>
+    <button id="reset">🔄 Шинэчлэх</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="board"><h2>🏆 Байрын жагсаалт</h2><div class="rows" id="rows"></div></div>
+  <div class="log"><h3>🟥 Сүүлийн торгуулиуд</h3><div id="logl">Одоогоор торгууль байхгүй 👏</div></div>
+  <div class="hint">Гараас 1–8 товч дарвал сонгосон оноог тухайн багт нэмнэ · Shift + 1–8 хасна</div>
+</div>
+<div class="modal" id="modal"><div class="mbox"><h3 id="mt"></h3><div id="rl"></div><button class="cancel" id="mc">Болих</button></div></div>
+<div class="modal" id="qmodal"><div class="mbox qbox" id="qbox"></div></div>
+<div id="msg"></div>
+<script>
+const P=[
+{n:'Буд',c:'#c9bfb0',c2:'#6b6259'},{n:'Сугар',c:'#f3d08a',c2:'#c98a3b'},
+{n:'Дэлхий',c:'#4aa3ff',c2:'#1f8a4c'},{n:'Ангараг',c:'#ff7a4a',c2:'#a3321b'},
+{n:'Бархасбадь',c:'#e6b98a',c2:'#a86a3c'},{n:'Санчир',c:'#f1dc9b',c2:'#b89a52',ring:1},
+{n:'Тэнгэрийн ван',c:'#8ff0f0',c2:'#3aa5b5'},{n:'Далайн ван',c:'#6b8bff',c2:'#233aa8'}];
+let sc=P.map(()=>0),hist=[],step=1,vio=P.map(()=>0),who=0;
+const RULES=[
+{e:'⏰',t:'Цаг баримтлаагүй',d:'Хоцорсон, бэлтгэл дутуу',p:2},
+{e:'🙉',t:'Анхааралтай сонсоогүй',d:'Бусдад саад болж ярьсан',p:1},
+{e:'✋',t:'Гар өргөлгүй ярьсан',d:'Зөвшөөрөлгүй үг хэлсэн',p:1},
+{e:'🧹',t:'Хүндэтгэлгүй / орчин бохирдуулсан',d:'Харилцаа, цэвэр цэмцгэр байдал',p:2},
+{e:'📵',t:'Гар утас / тоглоом ашигласан',d:'Анхаарал сарниулсан',p:3}];
+try{const s=JSON.parse(localStorage.getItem('solar')||'null');if(s&&s.length==8)sc=s}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('solarv')||'null');if(v&&v.length==8)vio=v}catch(e){}
+const $=id=>document.getElementById(id);
+const modal=$('modal'),grid=$('grid'),rows=$('rows');
+P.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='card';d.id='c'+i;
+  d.style.cssText=`--c:${p.c};--c2:${p.c2}`;
+  d.innerHTML=`<div class="crown">👑</div><div class="planet ${p.ring?'ring':''}"></div><div class="name">${i+1}. ${p.n}</div><div class="score" id="s${i}">0</div><div class="btns"><button class="minus" data-i="${i}" data-d="-1">−</button><button class="plus" data-i="${i}" data-d="1">+</button></div><button class="warn" data-i="${i}" data-w="1">⚠️ Торгууль <b id="v${i}"></b></button>`;
+  grid.appendChild(d);
+  const r=document.createElement('div');r.className='row';r.id='r'+i;r.style.cssText=`--c:${p.c};--c2:${p.c2}`;
+  r.innerHTML=`<div class="rk"></div><div class="rn">${p.n}</div><div class="track"><div class="fill"></div></div><div class="rs"></div>`;
+  rows.appendChild(r);
+});
+rows.style.height=8*46+'px';
+function msg(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('show'),1800)}
+function render(popI){
+  const max=Math.max(...sc,1),top=Math.max(...sc);
+  const order=sc.map((s,i)=>i).sort((a,b)=>sc[b]-sc[a]||a-b);
+  sc.forEach((s,i)=>{
+    $('s'+i).textContent=s;
+    $('c'+i).classList.toggle('lead',s===top&&top>0);
+    if(i===popI){const e=$('s'+i);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+    const r=$('r'+i),pos=order.indexOf(i);
+    r.style.transform=`translateY(${pos*46}px)`;
+    r.querySelector('.rk').textContent=['🥇','🥈','🥉'][pos]||(pos+1);
+    r.querySelector('.fill').style.width=Math.max(4,s/max*100)+'%';
+    r.querySelector('.rs').textContent=s;
+  });
+  vio.forEach((v,i)=>$('v'+i).textContent=v?'('+v+')':'');
+  const L=hist.filter(h=>h[2]!==undefined).slice(-5).reverse();
+  $('logl').innerHTML=L.length?L.map(h=>`<div>${RULES[h[2]].e} <b>${P[h[0]].n}</b> — ${RULES[h[2]].t} <span style="color:#ff6b6b">−${-h[1]}</span></div>`).join(''):'Одоогоор торгууль байхгүй 👏';
+  try{localStorage.setItem('solarv',JSON.stringify(vio))}catch(e){}
+  try{localStorage.setItem('solar',JSON.stringify(sc))}catch(e){}
+}
+function add(i,d,rule){
+  hist.push([i,d,rule]);sc[i]+=d;if(rule!==undefined)vio[i]++;render(i);
+  if(d>0)msg(`🚀 ${P[i].n} багт +${d} оноо!`);
+}
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i;
+  if(b.dataset.w){who=i;$('mt').textContent='⚠️ '+P[i].n+' баг — аль дүрэм зөрчсөн бэ?';modal.classList.add('on');return}
+  add(i,+b.dataset.d*step);
+});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+  step=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));
+});
+document.querySelector('[data-s="1"]').classList.add('on');
+$('rl').innerHTML=RULES.map((r,k)=>`<button class="rule" data-k="${k}"><span class="e">${r.e}</span><span class="t">${r.t}<small>${r.d}</small></span><span class="p">−${r.p}</span></button>`).join('');
+$('rl').onclick=e=>{const b=e.target.closest('.rule');if(!b)return;const k=+b.dataset.k,r=RULES[k];
+  modal.classList.remove('on');add(who,-r.p,k);msg(`🟥 ${P[who].n}: ${r.t} (−${r.p})`)};
+$('mc').onclick=()=>modal.classList.remove('on');
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove('on')};
+$('undo').onclick=()=>{const h=hist.pop();if(h){sc[h[0]]-=h[1];if(h[2]!==undefined)vio[h[0]]--;render(h[0])}};
+$('reset').onclick=()=>{if(confirm('Бүх оноог 0 болгох уу?')){sc=sc.map(()=>0);vio=vio.map(()=>0);hist=[];render()}};
+$('pick').onclick=()=>{
+  let n=0;const t=setInterval(()=>{
+    const i=Math.floor(Math.random()*8);
+    document.querySelectorAll('.card').forEach((c,j)=>c.style.outline=j===i?'4px solid #ffd76a':'none');
+    if(++n>14){clearInterval(t);msg(`🎯 ${P[i].n} баг хариулна!`);
+      setTimeout(()=>document.querySelectorAll('.card').forEach(c=>c.style.outline='none'),2500)}
+  },110);
+};
+let tt,left=30;
+$('tstart').onclick=()=>{
+  clearInterval(tt);left=30;const el=$('timer');el.textContent=left;el.className='';
+  tt=setInterval(()=>{left--;el.textContent=left;el.classList.toggle('low',left<=5);
+    if(left<=0){clearInterval(tt);msg('⏰ Хугацаа дууслаа!')}},1000);
+};
+$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
+document.addEventListener('keydown',e=>{
+  const k=e.code.startsWith('Digit')?+e.code.slice(5):0;
+  if(k>=1&&k<=8)add(k-1,e.shiftKey?-step:step);
+});
+
+/* ===== Асуулт ба тоглоом ===== */
+const Q=[
+['Нарт хамгийн ойрхон гараг аль вэ?','Буд','Сугар','Дэлхий','Ангараг'],
+['Нарнаас хамгийн алс гараг аль вэ?','Далайн ван','Тэнгэрийн ван','Санчир','Бархасбадь'],
+['Нарнаас 2-р байрлалтай гараг аль вэ?','Сугар','Буд','Дэлхий','Ангараг'],
+['Нарнаас 3-р байрлалтай гараг аль вэ?','Дэлхий','Сугар','Ангараг','Буд'],
+['Нарнаас 4-р байрлалтай гараг аль вэ?','Ангараг','Дэлхий','Бархасбадь','Сугар'],
+['Нарнаас 5-р байрлалтай гараг аль вэ?','Бархасбадь','Ангараг','Санчир','Дэлхий'],
+['Нарнаас 6-р байрлалтай гараг аль вэ?','Санчир','Бархасбадь','Тэнгэрийн ван','Ангараг'],
+['Нарнаас 7-р байрлалтай гараг аль вэ?','Тэнгэрийн ван','Санчир','Далайн ван','Бархасбадь'],
+['Нарнаас 8-р байрлалтай гараг аль вэ?','Далайн ван','Тэнгэрийн ван','Санчир','Бархасбадь'],
+['Нарны аймагт хэдэн гараг байдаг вэ?','8','6','7','9'],
+['Сугар ба Ангараг гаригийн хооронд аль гараг байдаг вэ?','Дэлхий','Буд','Бархасбадь','Санчир'],
+['Ангараг ба Санчир гаригийн хооронд аль гараг байдаг вэ?','Бархасбадь','Дэлхий','Сугар','Тэнгэрийн ван'],
+['Санчрын дараа (нарнаас холдох чиглэлд) аль гараг байдаг вэ?','Тэнгэрийн ван','Далайн ван','Бархасбадь','Ангараг'],
+['Дэлхийн дараа (нарнаас холдох чиглэлд) аль гараг байдаг вэ?','Ангараг','Сугар','Буд','Бархасбадь'],
+['Нарнаас холдох дарааллаар эхний 4 гарагийг зөв нэрлэсэн нь аль вэ?','Буд, Сугар, Дэлхий, Ангараг','Буд, Дэлхий, Сугар, Ангараг','Сугар, Буд, Дэлхий, Ангараг','Дэлхий, Буд, Сугар, Ангараг'],
+['Нарнаас холдох дарааллаар сүүлийн 4 гарагийг зөв нэрлэсэн нь аль вэ?','Бархасбадь, Санчир, Тэнгэрийн ван, Далайн ван','Санчир, Бархасбадь, Тэнгэрийн ван, Далайн ван','Бархасбадь, Санчир, Далайн ван, Тэнгэрийн ван','Ангараг, Санчир, Бархасбадь, Далайн ван'],
+['Нарны аймгийн хамгийн том гараг аль вэ?','Бархасбадь','Санчир','Дэлхий','Ангараг'],
+['Нарны аймгийн хамгийн жижиг гараг аль вэ?','Буд','Ангараг','Сугар','Далайн ван'],
+['Цагираг нь алдартай гараг аль вэ?','Санчир','Ангараг','Буд','Дэлхий'],
+['"Улаан гараг" гэж аль гарагийг нэрлэдэг вэ?','Ангараг','Сугар','Буд','Бархасбадь'],
+['Бид аль гараг дээр амьдардаг вэ?','Дэлхий','Сугар','Ангараг','Буд'],
+['Нар ямар тэнгэрийн бие вэ?','Од','Гараг','Дагуул','Солир'],
+['Дэлхийн дагуул юу вэ?','Сар','Нар','Ангараг','Од']];
+const RD=[
+{a:'Буд',i:0,c:['Би нарны аймгийн 8 гаригийн нэг.','Би хамгийн жижиг гараг.','Миний дараагийн гараг нь Сугар.','Би нарнаас 1-р байрлалтай.','Би нарт хамгийн ойрхон гараг.']},
+{a:'Сугар',i:1,c:['Би маш халуун гараг.','Намайг Дэлхийн ихэр гэдэг.','Миний өмнө Буд гараг байна.','Миний дараа Дэлхий гараг байна.','Би нарнаас 2-р байрлалтай.']},
+{a:'Дэлхий',i:2,c:['Надад Сар гэдэг дагуул бий.','Би амьд бүхнийг тэжээдэг гараг.','Миний өмнө Сугар гараг байна.','Миний дараа Ангараг гараг байна.','Би нарнаас 3-р байрлалтай.']},
+{a:'Ангараг',i:3,c:['Миний өнгө улаан хүрэн.','Миний өмнө Дэлхий байна.','Миний дараа Бархасбадь байна.','Би нарнаас 4-р байрлалтай.','Намайг "Улаан гараг" гэдэг.']},
+{a:'Бархасбадь',i:4,c:['Би хий ихтэй гараг.','Миний өмнө Ангараг байна.','Миний дараа Санчир байна.','Би нарнаас 5-р байрлалтай.','Би нарны аймгийн хамгийн том гараг.']},
+{a:'Санчир',i:5,c:['Би хий ихтэй гараг.','Миний өмнө Бархасбадь байна.','Миний дараа Тэнгэрийн ван байна.','Би нарнаас 6-р байрлалтай.','Миний цагираг алдартай.']},
+{a:'Тэнгэрийн ван',i:6,c:['Би цайвар хөх өнгөтэй.','Миний өмнө Санчир байна.','Миний дараа Далайн ван байна.','Би нарнаас 7-р байрлалтай.','Би Санчир, Далайн ван хоёрын дундах гараг.']},
+{a:'Далайн ван',i:7,c:['Би гүн хөх өнгөтэй.','Миний өмнө Тэнгэрийн ван байна.','Надаас цааш гараг байхгүй.','Би нарнаас 8-р байрлалтай.','Би нарнаас хамгийн алс гараг.']}];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let qd=[],rd=[],cur=null;
+const draw=(deck,src)=>{if(!deck.length)deck.push(...shuf(src.slice()));return deck.pop()};
+const chips=(pts)=>`<div class="ct">🙋 Аль БАГ зөв хариулав? Оноог тэр багт өгнө (+${pts})</div><div class="chips">`+P.map((p,i)=>`<button class="chip" style="--c:${p.c}" data-i="${i}">${i+1}-р баг<br><small>${p.n}</small></button>`).join('')+`</div><button class="cancel" data-a="close">Хэн ч мэдсэнгүй / Хаах</button>`;
+function qr(){
+  const b=$('qbox'),c=cur;
+  if(c.t==='q'){
+    b.innerHTML=`<h3>🎯 Асуулт · +3 оноо</h3><div class="qq">${c.q}</div>`+c.opts.map((o,k)=>`<div class="opt ${c.show&&o===c.ans?'ok':''}">${'АБВГ'[k]}. ${o}</div>`).join('')+
+    (c.show?chips(3):`<button class="go" data-a="show">👀 Хариулт харуулах</button><button class="cancel" data-a="close">Хаах</button>`);
+  }else{
+    const pts=6-c.n;
+    b.innerHTML=`<h3>🕵️ Би хэн бэ? · +${pts} оноо</h3>`+c.c.slice(0,c.n).map((x,k)=>`<div class="clue">💡 ${k+1}. ${x}</div>`).join('')+
+    (c.show?`<div class="big">✅ Хариулт: ${c.a} гараг</div>`:(c.n<5?`<button class="go" data-a="next">💡 Дараагийн сануулга (оноо буурна)</button>`:'')+`<button class="go" style="background:#8ff0a4" data-a="show">🎉 Хариултыг харуулах</button>`)+chips(pts);
+  }
+}
+function openQ(){const r=draw(qd,Q);cur={t:'q',q:r[0],ans:r[1],opts:shuf(r.slice(1)),show:0};qr();$('qmodal').classList.add('on');$('tstart').click()}
+function openW(){const r=draw(rd,RD);cur={t:'w',a:r.a,c:r.c,n:1,show:0};qr();$('qmodal').classList.add('on')}
+$('bq').onclick=openQ;$('bw').onclick=openW;
+$('qbox').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!==undefined){
+    const i=+b.dataset.i,pts=cur.t==='q'?3:6-cur.n;
+    $('qmodal').classList.remove('on');clearInterval(tt);add(i,pts);msg(`🎉 ${P[i].n} баг +${pts} оноо авлаа!`);return}
+  const a=b.dataset.a;
+  if(a==='close'){$('qmodal').classList.remove('on');clearInterval(tt)}
+  else if(a==='show'){cur.show=1;qr()}
+  else if(a==='next'){cur.n++;qr()}
+};
+render();
+</script>
+</body>
+</html>
